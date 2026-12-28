@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "АвтоШкола 55 · ERP",
+  "short_name": "АвтоШкола 55",
+  "description": "Рабочее пространство автошколы: обучение, расписание и допуск курсантов.",
+  "lang": "ru-RU",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7f7",
+  "theme_color": "#172a3a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

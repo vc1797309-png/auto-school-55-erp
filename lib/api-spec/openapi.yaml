@@ -1,0 +1,1733 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auto-school-55
+    description: Driving-school CRM and training ERP for Omsk
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags:
+        - health
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auto-school-55/config:
+    get:
+      operationId: getAutoSchool55Config
+      tags:
+        - auto-school-55
+      summary: Get database and optional integration availability
+      responses:
+        "200":
+          description: Runtime configuration without exposing secrets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Config"
+  /auto-school-55/auth/session:
+    get:
+      operationId: getAutoSchool55Session
+      tags:
+        - auto-school-55
+      summary: Check staff session
+      responses:
+        "200":
+          description: Current staff session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Session"
+  /auto-school-55/auth/login:
+    post:
+      operationId: loginAutoSchool55Staff
+      tags:
+        - auto-school-55
+      summary: Start staff session with configured password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55LoginInput"
+      responses:
+        "200":
+          description: Staff session started
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Session"
+        "400":
+          description: Invalid login request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Password rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Staff authentication is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/auth/logout:
+    post:
+      operationId: logoutAutoSchool55Staff
+      tags:
+        - auto-school-55
+      summary: End staff session
+      responses:
+        "204":
+          description: Session ended
+  /auto-school-55/dashboard:
+    get:
+      operationId: getAutoSchool55Dashboard
+      tags:
+        - auto-school-55
+      summary: Get operational and financial dashboard
+      responses:
+        "200":
+          description: Dashboard metrics and upcoming lessons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Dashboard"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/cadets:
+    get:
+      operationId: listAutoSchool55Cadets
+      tags:
+        - auto-school-55
+      summary: List and search cadets
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 120
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        "200":
+          description: Cadet records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55Cadet"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAutoSchool55Cadet
+      tags:
+        - auto-school-55
+      summary: Enroll a cadet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55CadetInput"
+      responses:
+        "201":
+          description: Cadet created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Cadet"
+        "400":
+          description: Invalid cadet record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/cadets/{cadetId}:
+    patch:
+      operationId: updateAutoSchool55Cadet
+      tags:
+        - auto-school-55
+      summary: Update cadet training and contract details
+      parameters:
+        - name: cadetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55CadetUpdate"
+      responses:
+        "200":
+          description: Updated cadet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Cadet"
+        "400":
+          description: Invalid update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Cadet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/instructors:
+    get:
+      operationId: listAutoSchool55Instructors
+      tags:
+        - auto-school-55
+      summary: List instructors and training vehicles
+      responses:
+        "200":
+          description: Instructor records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55Instructor"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAutoSchool55Instructor
+      tags:
+        - auto-school-55
+      summary: Add an instructor and training vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55InstructorInput"
+      responses:
+        "201":
+          description: Instructor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Instructor"
+        "400":
+          description: Invalid instructor or vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/driving/slots:
+    get:
+      operationId: listAutoSchool55DrivingSlots
+      tags:
+        - auto-school-55
+      summary: List driving slots in a date range
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: instructorId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Driving slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAutoSchool55DrivingSlot
+      tags:
+        - auto-school-55
+      summary: Create an instructor driving slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55DrivingSlotInput"
+      responses:
+        "201":
+          description: Driving slot created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "400":
+          description: Invalid slot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Instructor is already booked for this time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/driving/book:
+    post:
+      operationId: bookAutoSchool55DrivingSlot
+      tags:
+        - auto-school-55
+      summary: Book an available slot for a cadet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55DrivingBookingInput"
+      responses:
+        "200":
+          description: Slot booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "401":
+          description: Staff or verified cadet session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Cadet or slot not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Slot unavailable or cadet blocked by overdue installment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/driving/complete:
+    post:
+      operationId: completeAutoSchool55DrivingLesson
+      tags:
+        - auto-school-55
+      summary: Complete a lesson and debit hours transactionally
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55LessonCompletionInput"
+      responses:
+        "200":
+          description: Lesson completed and hours debited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "400":
+          description: QR confirmation invalid or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Instructor session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Slot not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Lesson has already been completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/cadets/{cadetId}/driving-record:
+    get:
+      operationId: getAutoSchool55DrivingRecord
+      tags:
+        - auto-school-55
+      summary: Get cadet driving log for printing
+      parameters:
+        - name: cadetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Cadet, instructor, vehicle and confirmed lessons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingRecord"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Cadet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/installments:
+    get:
+      operationId: listAutoSchool55Installments
+      tags:
+        - auto-school-55
+      summary: List contract installments and arrears
+      responses:
+        "200":
+          description: Installment schedule
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55Installment"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAutoSchool55Installment
+      tags:
+        - auto-school-55
+      summary: Add a scheduled installment to a cadet contract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55InstallmentInput"
+      responses:
+        "201":
+          description: Installment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Installment"
+        "400":
+          description: Invalid installment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/installments/{installmentId}/decision:
+    post:
+      operationId: decideAutoSchool55Installment
+      tags:
+        - auto-school-55
+      summary: Confirm or reject a recorded installment payment
+      parameters:
+        - name: installmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55InstallmentDecision"
+      responses:
+        "200":
+          description: Payment decision applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Installment"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Installment not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/readiness:
+    get:
+      operationId: listAutoSchool55ExamReadiness
+      tags:
+        - auto-school-55
+      summary: List cadet readiness for the traffic police exam
+      responses:
+        "200":
+          description: Four-condition readiness matrix
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55ExamReadiness"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/fuel-logs:
+    get:
+      operationId: listAutoSchool55FuelLogs
+      tags:
+        - auto-school-55
+      summary: List instructor shift and fuel logs
+      responses:
+        "200":
+          description: Fuel and mileage entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55FuelLog"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAutoSchool55FuelLog
+      tags:
+        - auto-school-55
+      summary: Record shift mileage and fuel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55FuelLogInput"
+      responses:
+        "201":
+          description: Fuel log created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55FuelLog"
+        "400":
+          description: Invalid mileage or fuel values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/payroll:
+    get:
+      operationId: getAutoSchool55Payroll
+      tags:
+        - auto-school-55
+      summary: Calculate instructor payroll from completed lessons
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{4}-\d{2}$
+      responses:
+        "200":
+          description: Payroll rows calculated from confirmed lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutoSchool55PayrollRow"
+        "401":
+          description: Staff login required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/cron/check-installments:
+    post:
+      operationId: checkAutoSchool55InstallmentsCron
+      tags:
+        - auto-school-55
+      summary: Apply overdue-payment booking blocks
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 256
+      responses:
+        "200":
+          description: Installment checks completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55CronResult"
+        "401":
+          description: Cron secret rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Cron secret is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/cron/reminders:
+    post:
+      operationId: sendAutoSchool55RemindersCron
+      tags:
+        - auto-school-55
+      summary: Send due lesson and installment reminders
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 256
+      responses:
+        "200":
+          description: Reminder scan completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55CronResult"
+        "401":
+          description: Cron secret rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Cron secret is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/telegram/webhook:
+    post:
+      operationId: handleAutoSchool55TelegramWebhook
+      tags:
+        - auto-school-55
+      summary: Process AutoSchool Telegram updates when configured
+      parameters:
+        - name: x-telegram-bot-api-secret-token
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 256
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55TelegramUpdate"
+      responses:
+        "200":
+          description: Update accepted or safely skipped when integration is absent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55WebhookAck"
+        "401":
+          description: Telegram webhook secret rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/auth/telegram:
+    post:
+      operationId: loginAutoSchool55CadetTelegram
+      tags:
+        - auto-school-55
+      summary: Verify Telegram Mini App identity for a cadet session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55TelegramLoginInput"
+      responses:
+        "200":
+          description: Verified Telegram student session
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55StudentSession"
+        "401":
+          description: Telegram identity cannot access a cadet record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Telegram login is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/session:
+    get:
+      operationId: getAutoSchool55StudentSession
+      tags:
+        - auto-school-55
+      summary: Check the current cadet session
+      responses:
+        "200":
+          description: Student session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55StudentSession"
+  /auto-school-55/student/auth/logout:
+    post:
+      operationId: logoutAutoSchool55Cadet
+      tags:
+        - auto-school-55
+      summary: End the current cadet session
+      responses:
+        "204":
+          description: Cadet session ended
+  /auto-school-55/student/dashboard:
+    get:
+      operationId: getAutoSchool55StudentDashboard
+      tags:
+        - auto-school-55
+      summary: Get only the authenticated cadet's training and payment data
+      responses:
+        "200":
+          description: Cadet progress, lessons and installments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55StudentDashboard"
+        "401":
+          description: Verified student session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/driving/book:
+    post:
+      operationId: bookAutoSchool55StudentDrivingSlot
+      tags:
+        - auto-school-55
+      summary: Book a slot for the authenticated cadet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoSchool55StudentBookingInput"
+      responses:
+        "200":
+          description: Slot booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "401":
+          description: Verified student session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Slot unavailable or booking blocked by overdue payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/driving/{slotId}/cancel:
+    post:
+      operationId: cancelAutoSchool55StudentDrivingSlot
+      tags:
+        - auto-school-55
+      summary: Cancel the authenticated cadet's booked lesson at least 12 hours before
+        it starts
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Lesson cancelled and slot released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        "401":
+          description: Verified student session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Slot not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Slot is not owned by the cadet or cancellation is too late
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/installments/{installmentId}/report:
+    post:
+      operationId: reportAutoSchool55StudentPayment
+      tags:
+        - auto-school-55
+      summary: Report an installment payment for staff review
+      parameters:
+        - name: installmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Payment report queued for manual confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55Installment"
+        "401":
+          description: Verified student session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Installment not found for the current cadet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Installment has already been processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auto-school-55/student/qr:
+    get:
+      operationId: getAutoSchool55StudentQr
+      tags:
+        - auto-school-55
+      summary: Create a short-lived lesson confirmation QR token
+      responses:
+        "200":
+          description: Signed QR confirmation token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoSchool55QrPass"
+        "401":
+          description: Verified student session required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    AutoSchool55Config:
+      type: object
+      required:
+        - databaseEnabled
+        - staffPasswordConfigured
+        - telegramAvailable
+      properties:
+        databaseEnabled:
+          type: boolean
+        staffPasswordConfigured:
+          type: boolean
+        telegramAvailable:
+          type: boolean
+    AutoSchool55Session:
+      type: object
+      required:
+        - authenticated
+        - expiresAt
+      properties:
+        authenticated:
+          type: boolean
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AutoSchool55LoginInput:
+      type: object
+      required:
+        - password
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+    AutoSchool55Dashboard:
+      type: object
+      required:
+        - cadetsCount
+        - activeLessonsToday
+        - overdueDebtRub
+        - collectedMonthRub
+        - examReadyCount
+        - upcomingLessons
+      properties:
+        cadetsCount:
+          type: integer
+          minimum: 0
+        activeLessonsToday:
+          type: integer
+          minimum: 0
+        overdueDebtRub:
+          type: integer
+          minimum: 0
+        collectedMonthRub:
+          type: integer
+          minimum: 0
+        examReadyCount:
+          type: integer
+          minimum: 0
+        upcomingLessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+    AutoSchool55CadetInput:
+      type: object
+      required:
+        - contractNumber
+        - fullName
+        - phone
+        - branchName
+        - groupNumber
+        - transmission
+        - totalHoursRequired
+        - totalContractPrice
+      properties:
+        contractNumber:
+          type: string
+          minLength: 1
+          maxLength: 40
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 160
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 40
+        branchName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        groupNumber:
+          type: string
+          minLength: 1
+          maxLength: 40
+        instructorId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        transmission:
+          type: string
+          enum:
+            - MT
+            - AT
+          default: MT
+        totalHoursRequired:
+          type: integer
+          minimum: 1
+          maximum: 200
+        hoursCompleted:
+          type: integer
+          minimum: 0
+          maximum: 200
+          default: 0
+        medCertExpiresOn:
+          type:
+            - string
+            - "null"
+          format: date
+        internalTheoryPassed:
+          type: boolean
+          default: false
+        totalContractPrice:
+          type: integer
+          minimum: 0
+        paidAmount:
+          type: integer
+          minimum: 0
+          default: 0
+        telegramChatId:
+          type:
+            - string
+            - "null"
+          maxLength: 100
+    AutoSchool55CadetUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 160
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 40
+        branchName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        groupNumber:
+          type: string
+          minLength: 1
+          maxLength: 40
+        instructorId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        transmission:
+          type: string
+          enum:
+            - MT
+            - AT
+        medCertExpiresOn:
+          type:
+            - string
+            - "null"
+          format: date
+        internalTheoryPassed:
+          type: boolean
+        totalContractPrice:
+          type: integer
+          minimum: 0
+    AutoSchool55Cadet:
+      allOf:
+        - $ref: "#/components/schemas/AutoSchool55CadetInput"
+        - type: object
+          required:
+            - id
+            - hoursCompleted
+            - paidAmount
+            - isBlockedByDebt
+            - medCertValid
+            - examSubmittedAt
+            - createdAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            hoursCompleted:
+              type: integer
+              minimum: 0
+            paidAmount:
+              type: integer
+              minimum: 0
+            isBlockedByDebt:
+              type: boolean
+            medCertValid:
+              type: boolean
+            examSubmittedAt:
+              type:
+                - string
+                - "null"
+              format: date-time
+            nextPaymentDue:
+              type:
+                - string
+                - "null"
+              format: date
+            createdAt:
+              type: string
+              format: date-time
+    AutoSchool55InstructorInput:
+      type: object
+      required:
+        - fullName
+        - carModel
+        - carPlate
+        - transmission
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 160
+        carModel:
+          type: string
+          minLength: 2
+          maxLength: 120
+        carPlate:
+          type: string
+          minLength: 5
+          maxLength: 20
+        transmission:
+          type: string
+          enum:
+            - MT
+            - AT
+        ratePerAcademicHour:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 350
+        fuelNormLPer100Km:
+          type: number
+          minimum: 1
+          maximum: 40
+          default: 9.5
+        isActive:
+          type: boolean
+          default: true
+    AutoSchool55Instructor:
+      allOf:
+        - $ref: "#/components/schemas/AutoSchool55InstructorInput"
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              format: uuid
+    AutoSchool55DrivingSlotInput:
+      type: object
+      required:
+        - instructorId
+        - slotStart
+        - meetingPoint
+      properties:
+        instructorId:
+          type: string
+          format: uuid
+        slotStart:
+          type: string
+          format: date-time
+        academicHours:
+          type: integer
+          minimum: 1
+          maximum: 8
+          default: 2
+        meetingPoint:
+          type: string
+          minLength: 2
+          maxLength: 180
+        lessonTopic:
+          type:
+            - string
+            - "null"
+          maxLength: 240
+    AutoSchool55DrivingSlot:
+      type: object
+      required:
+        - id
+        - instructorId
+        - cadetId
+        - slotStart
+        - academicHours
+        - meetingPoint
+        - lessonTopic
+        - status
+        - completedAt
+        - cadetName
+        - instructorName
+        - carModel
+        - carPlate
+      properties:
+        id:
+          type: string
+          format: uuid
+        instructorId:
+          type: string
+          format: uuid
+        cadetId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        slotStart:
+          type: string
+          format: date-time
+        academicHours:
+          type: integer
+          minimum: 1
+        meetingPoint:
+          type: string
+        lessonTopic:
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+          enum:
+            - available
+            - booked
+            - completed
+            - no_show
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        cadetName:
+          type:
+            - string
+            - "null"
+        instructorName:
+          type: string
+        carModel:
+          type: string
+        carPlate:
+          type: string
+    AutoSchool55DrivingBookingInput:
+      type: object
+      required:
+        - cadetId
+        - slotId
+      properties:
+        cadetId:
+          type: string
+          format: uuid
+        slotId:
+          type: string
+          format: uuid
+    AutoSchool55LessonCompletionInput:
+      type: object
+      required:
+        - slotId
+        - confirmationCode
+      properties:
+        slotId:
+          type: string
+          format: uuid
+        confirmationCode:
+          type: string
+          minLength: 16
+          maxLength: 2048
+    AutoSchool55CompletedLesson:
+      type: object
+      required:
+        - id
+        - slotStart
+        - academicHours
+        - meetingPoint
+        - lessonTopic
+        - instructorName
+        - carModel
+        - carPlate
+        - confirmed
+      properties:
+        id:
+          type: string
+          format: uuid
+        slotStart:
+          type: string
+          format: date-time
+        academicHours:
+          type: integer
+          minimum: 1
+        meetingPoint:
+          type: string
+        lessonTopic:
+          type:
+            - string
+            - "null"
+        instructorName:
+          type: string
+        carModel:
+          type: string
+        carPlate:
+          type: string
+        confirmed:
+          type: boolean
+    AutoSchool55DrivingRecord:
+      type: object
+      required:
+        - cadet
+        - instructor
+        - completedLessons
+      properties:
+        cadet:
+          $ref: "#/components/schemas/AutoSchool55Cadet"
+        instructor:
+          oneOf:
+            - $ref: "#/components/schemas/AutoSchool55Instructor"
+            - type: "null"
+        completedLessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutoSchool55CompletedLesson"
+    AutoSchool55InstallmentInput:
+      type: object
+      required:
+        - cadetId
+        - amountRub
+        - dueDate
+        - purpose
+      properties:
+        cadetId:
+          type: string
+          format: uuid
+        amountRub:
+          type: integer
+          minimum: 1
+          maximum: 10000000
+        dueDate:
+          type: string
+          format: date
+        purpose:
+          type: string
+          minLength: 2
+          maxLength: 120
+    AutoSchool55Installment:
+      type: object
+      required:
+        - id
+        - cadetId
+        - cadetName
+        - amountRub
+        - dueDate
+        - paidAt
+        - purpose
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        cadetId:
+          type: string
+          format: uuid
+        cadetName:
+          type: string
+        amountRub:
+          type: integer
+          minimum: 0
+        dueDate:
+          type: string
+          format: date
+        paidAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        purpose:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - reported
+            - confirmed
+            - overdue
+            - rejected
+        createdAt:
+          type: string
+          format: date-time
+    AutoSchool55InstallmentDecision:
+      type: object
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - confirmed
+            - rejected
+        paidAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AutoSchool55ExamReadiness:
+      type: object
+      required:
+        - cadetId
+        - contractNumber
+        - fullName
+        - branchName
+        - groupNumber
+        - hoursCompleted
+        - hoursRequired
+        - hoursReady
+        - medCertExpiresOn
+        - medicalReady
+        - internalTheoryPassed
+        - theoryReady
+        - totalContractPrice
+        - paidAmount
+        - paymentReady
+        - eligible
+        - examSubmittedAt
+      properties:
+        cadetId:
+          type: string
+          format: uuid
+        contractNumber:
+          type: string
+        fullName:
+          type: string
+        branchName:
+          type: string
+        groupNumber:
+          type: string
+        hoursCompleted:
+          type: integer
+          minimum: 0
+        hoursRequired:
+          type: integer
+          minimum: 1
+        hoursReady:
+          type: boolean
+        medCertExpiresOn:
+          type:
+            - string
+            - "null"
+          format: date
+        medicalReady:
+          type: boolean
+        internalTheoryPassed:
+          type: boolean
+        theoryReady:
+          type: boolean
+        totalContractPrice:
+          type: integer
+          minimum: 0
+        paidAmount:
+          type: integer
+          minimum: 0
+        paymentReady:
+          type: boolean
+        eligible:
+          type: boolean
+        examSubmittedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AutoSchool55FuelLogInput:
+      type: object
+      required:
+        - instructorId
+        - shiftDate
+        - odometerStart
+        - odometerEnd
+        - fuelLiters
+      properties:
+        instructorId:
+          type: string
+          format: uuid
+        shiftDate:
+          type: string
+          format: date
+        odometerStart:
+          type: integer
+          minimum: 0
+        odometerEnd:
+          type: integer
+          minimum: 0
+        fuelLiters:
+          type: number
+          minimum: 0
+          maximum: 300
+    AutoSchool55FuelLog:
+      allOf:
+        - $ref: "#/components/schemas/AutoSchool55FuelLogInput"
+        - type: object
+          required:
+            - id
+            - distanceKm
+            - expectedFuelLiters
+            - varianceLiters
+            - createdAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            distanceKm:
+              type: integer
+              minimum: 0
+            expectedFuelLiters:
+              type: number
+              minimum: 0
+            varianceLiters:
+              type: number
+            createdAt:
+              type: string
+              format: date-time
+    AutoSchool55PayrollRow:
+      type: object
+      required:
+        - instructorId
+        - instructorName
+        - completedLessons
+        - academicHours
+        - ratePerAcademicHour
+        - amountRub
+      properties:
+        instructorId:
+          type: string
+          format: uuid
+        instructorName:
+          type: string
+        completedLessons:
+          type: integer
+          minimum: 0
+        academicHours:
+          type: integer
+          minimum: 0
+        ratePerAcademicHour:
+          type: integer
+          minimum: 0
+        amountRub:
+          type: integer
+          minimum: 0
+    AutoSchool55CronResult:
+      type: object
+      required:
+        - checkedInstallments
+        - blockedCadets
+        - remindersSent
+      properties:
+        checkedInstallments:
+          type: integer
+          minimum: 0
+        blockedCadets:
+          type: integer
+          minimum: 0
+        remindersSent:
+          type: integer
+          minimum: 0
+    AutoSchool55TelegramUpdate:
+      type: object
+      additionalProperties: true
+    AutoSchool55WebhookAck:
+      type: object
+      required:
+        - ok
+        - skipped
+      properties:
+        ok:
+          type: boolean
+        skipped:
+          type: boolean
+    AutoSchool55TelegramLoginInput:
+      type: object
+      required:
+        - initData
+      properties:
+        initData:
+          type: string
+          minLength: 20
+          maxLength: 4096
+    AutoSchool55StudentSession:
+      type: object
+      required:
+        - authenticated
+        - cadetId
+        - displayName
+        - expiresAt
+      properties:
+        authenticated:
+          type: boolean
+        cadetId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        displayName:
+          type:
+            - string
+            - "null"
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AutoSchool55StudentDashboard:
+      type: object
+      required:
+        - cadet
+        - upcomingSlots
+        - installments
+        - completedLessons
+      properties:
+        cadet:
+          $ref: "#/components/schemas/AutoSchool55Cadet"
+        upcomingSlots:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutoSchool55DrivingSlot"
+        installments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutoSchool55Installment"
+        completedLessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutoSchool55CompletedLesson"
+    AutoSchool55StudentBookingInput:
+      type: object
+      required:
+        - slotId
+      properties:
+        slotId:
+          type: string
+          format: uuid
+    AutoSchool55QrPass:
+      type: object
+      required:
+        - token
+        - expiresAt
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status

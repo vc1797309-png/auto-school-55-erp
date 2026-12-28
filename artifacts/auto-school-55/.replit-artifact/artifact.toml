@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/auto-school-55/"
+title = "АвтоШкола 55 · ERP"
+description = "Система управления автошколой в Омске: кабинеты курсанта, инструктора, методиста и директора, запись на вождение, учёт обучения, рассрочек, экзаменационного допуска и учебного автопарка."
+version = "1.0.0"
+id = "artifacts/auto-school-55"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/auto-school-55/" ]
+localPort = 24219
+
+[services.development]
+run = "pnpm --filter @workspace/auto-school-55 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/auto-school-55", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/auto-school-55/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24219"
+BASE_PATH = "/auto-school-55/"
